@@ -104,7 +104,7 @@ textarea::placeholder{color:#999}
 <script>
 /*
   カスタマイズは主にこの CONFIG を変更してください。
-  showComposer / showSearch / showPinned / showSettings で機能表示を切り替えられます。
+  showComposer / showSearch / showPinned / showDelete / showSettings で機能表示を切り替えられます。
 */
 const CONFIG = {
   appName: "my log",
@@ -118,6 +118,7 @@ const CONFIG = {
   showSettings: true,
   showPostDate: true,
   showPostMenu: true,
+  showDelete: true,
   showBottomNavigation: true,
   accentColor: "#111111",
   backgroundColor: "#ffffff",
@@ -133,7 +134,6 @@ const CONFIG = {
 const STORAGE_KEY = "mylog.posts.v1";
 const SETTINGS_KEY = "mylog.settings.v1";
 let posts = loadPosts();
-let preferences = {...CONFIG};
 let currentView = "home";
 let editingId = null;
 
@@ -142,6 +142,18 @@ function loadPosts(){
   catch { return []; }
 }
 function savePosts(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(posts)); }
+function saveSettings(){
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+    name: CONFIG.displayName,
+    avatar: CONFIG.avatarText,
+    title: CONFIG.appName,
+    showComposer: CONFIG.showComposer,
+    showSearch: CONFIG.showSearch,
+    showPinned: CONFIG.showPinned,
+    showPostMenu: CONFIG.showPostMenu,
+    showDelete: CONFIG.showDelete
+  }));
+}
 function escapeHTML(value){
   return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
@@ -190,7 +202,8 @@ function render(){
         <div class="post-text">${escapeHTML(p.text)}</div>
         <div class="post-actions">
           ${CONFIG.showPinned?`<button class="tool" data-action="pin">${p.pinned?"★ 固定解除":"☆ 固定"}</button>`:""}
-          ${CONFIG.showPostMenu?`<button class="tool" data-action="edit">編集</button><button class="tool danger" data-action="delete">削除</button>`:""}
+          ${CONFIG.showPostMenu?`<button class="tool" data-action="edit">編集</button>`:""}
+          ${CONFIG.showDelete?`<button class="tool danger" data-action="delete">削除</button>`:""}
         </div>
       </div>
     </article>`).join("");
@@ -226,11 +239,12 @@ function openSettings(){
     <div class="field"><label for="nameSetting">表示名</label><input id="nameSetting" value="${escapeHTML(CONFIG.displayName)}"></div>
     <div class="field"><label for="avatarSetting">アイコン文字</label><input id="avatarSetting" maxlength="2" value="${escapeHTML(CONFIG.avatarText)}"></div>
     <div class="field"><label for="titleSetting">アプリ名</label><input id="titleSetting" value="${escapeHTML(CONFIG.appName)}"></div>
-    <p style="font-size:12px;color:#777">ここで変更した表示名などは、このブラウザに保存されます。ボタンの追加・削除や細かな配置変更は、ファイル内の CONFIG を編集してください。</p>
+    <p style="font-size:12px;color:#777">ここで変更した表示名や機能スイッチは、このブラウザに保存されます。ボタンの追加・削除や細かな配置変更は、ファイル内の CONFIG を編集してください。</p>
     <div class="setting-row"><div><b>投稿フォーム</b><small>新しいメモを書く欄</small></div><input class="switch" type="checkbox" id="composerSetting" ${CONFIG.showComposer?"checked":""}></div>
     <div class="setting-row"><div><b>検索欄</b><small>投稿をキーワード検索</small></div><input class="switch" type="checkbox" id="searchSetting" ${CONFIG.showSearch?"checked":""}></div>
     <div class="setting-row"><div><b>固定ボタン</b><small>投稿を上部の固定一覧に保存</small></div><input class="switch" type="checkbox" id="pinnedSetting" ${CONFIG.showPinned?"checked":""}></div>
-    <div class="setting-row"><div><b>投稿の編集・削除</b><small>各投稿の操作ボタン</small></div><input class="switch" type="checkbox" id="menuSetting" ${CONFIG.showPostMenu?"checked":""}></div>
+    <div class="setting-row"><div><b>投稿の編集</b><small>各投稿の編集ボタン</small></div><input class="switch" type="checkbox" id="menuSetting" ${CONFIG.showPostMenu?"checked":""}></div>
+    <div class="setting-row"><div><b>投稿の削除</b><small>各投稿の削除ボタンを表示</small></div><input class="switch" type="checkbox" id="deleteSetting" ${CONFIG.showDelete?"checked":""}></div>
     <div class="field"><button class="secondary" id="exportBtn">データを書き出す（バックアップ）</button> <button class="secondary" id="importBtn">バックアップを読み込む</button><input type="file" id="importFile" accept="application/json" class="hidden"></div>
     <div class="field" style="border-top:1px solid var(--line);padding-top:14px">
       <label>アプリのアップデート</label>
@@ -260,6 +274,7 @@ document.getElementById("feed").addEventListener("click",e=>{
   if(b.dataset.action==="pin"){p.pinned=!p.pinned;savePosts();render();}
   if(b.dataset.action==="edit")editPost(id);
   if(b.dataset.action==="delete"){
+    if(!CONFIG.showDelete)return;
     if(confirm("この投稿を削除しますか？")){posts=posts.filter(x=>x.id!==id);savePosts();render();}
   }
 });
@@ -274,12 +289,13 @@ document.getElementById("modalBackdrop").addEventListener("click",e=>{
     const name=document.getElementById("nameSetting").value.trim()||"自分";
     const avatar=document.getElementById("avatarSetting").value.trim()||"自";
     const title=document.getElementById("titleSetting").value.trim()||"my log";
-    localStorage.setItem(SETTINGS_KEY,JSON.stringify({name,avatar,title}));
     CONFIG.displayName=name;CONFIG.avatarText=avatar;CONFIG.appName=title;
     CONFIG.showComposer=document.getElementById("composerSetting").checked;
     CONFIG.showSearch=document.getElementById("searchSetting").checked;
     CONFIG.showPinned=document.getElementById("pinnedSetting").checked;
     CONFIG.showPostMenu=document.getElementById("menuSetting").checked;
+    CONFIG.showDelete=document.getElementById("deleteSetting").checked;
+    saveSettings();
     closeModal();init();
   }
   if(e.target.id==="exportBtn"){
@@ -298,7 +314,16 @@ document.getElementById("modalBody").addEventListener("change",e=>{
   }
 });
 const savedSettings=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"null");
-if(savedSettings){CONFIG.displayName=savedSettings.name;CONFIG.avatarText=savedSettings.avatar;CONFIG.appName=savedSettings.title;}
+if(savedSettings){
+  if(typeof savedSettings.name === "string") CONFIG.displayName=savedSettings.name;
+  if(typeof savedSettings.avatar === "string") CONFIG.avatarText=savedSettings.avatar;
+  if(typeof savedSettings.title === "string") CONFIG.appName=savedSettings.title;
+  if(typeof savedSettings.showComposer === "boolean") CONFIG.showComposer=savedSettings.showComposer;
+  if(typeof savedSettings.showSearch === "boolean") CONFIG.showSearch=savedSettings.showSearch;
+  if(typeof savedSettings.showPinned === "boolean") CONFIG.showPinned=savedSettings.showPinned;
+  if(typeof savedSettings.showPostMenu === "boolean") CONFIG.showPostMenu=savedSettings.showPostMenu;
+  if(typeof savedSettings.showDelete === "boolean") CONFIG.showDelete=savedSettings.showDelete;
+}
 init();updateCounter();
 </script>
 <script>
