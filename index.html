@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>my log</title>
+<style>
+:root{
+  --bg:#fff; --fg:#111; --muted:#71767b; --line:#e6e6e6;
+  --soft:#f4f4f4; --accent:#111; --radius:18px;
+  --content-width:680px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:var(--content-width);margin:auto;min-height:100dvh;border-left:1px solid var(--line);border-right:1px solid var(--line);padding-bottom:90px}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:13px 17px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:21px;font-weight:800;letter-spacing:-.7px}
+.icon-btn{border:0;background:transparent;color:var(--fg);width:40px;height:40px;border-radius:50%;font-size:20px}
+.icon-btn:active,.tool:active{background:var(--soft)}
+.composer{padding:17px;border-bottom:8px solid #f7f7f7}
+.compose-row{display:flex;gap:12px}
+.avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;background:#111;color:white;display:grid;place-items:center;font-weight:700}
+textarea{width:100%;min-height:92px;resize:vertical;border:0;outline:0;font-size:17px;line-height:1.6;background:transparent;color:var(--fg)}
+textarea::placeholder{color:#999}
+.compose-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-left:54px}
+.counter{font-size:12px;color:var(--muted)}
+.primary{border:0;border-radius:999px;background:var(--accent);color:white;padding:9px 19px;font-weight:700}
+.primary:disabled{opacity:.35;cursor:not-allowed}
+.feed-head{padding:13px 17px;font-weight:750;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.post{padding:16px 17px;border-bottom:1px solid var(--line);display:flex;gap:12px}
+.post-main{min-width:0;flex:1}
+.post-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:14px}
+.post-name{font-weight:750}
+.post-date{color:var(--muted);font-size:12px}
+.post-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0 10px;font-size:15px}
+.post-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.tool{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:6px 10px;font-size:13px}
+.tool:hover{background:var(--soft);color:var(--fg)}
+.empty{padding:55px 22px;text-align:center;color:var(--muted)}
+.search-wrap{padding:12px 17px;border-bottom:1px solid var(--line)}
+.search{width:100%;border:0;border-radius:999px;background:var(--soft);padding:12px 16px;outline:none}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,680px);background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border:1px solid var(--line);border-bottom:0;display:flex;justify-content:space-around;padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:8}
+.nav-btn{border:0;background:transparent;color:var(--muted);padding:7px 13px;border-radius:12px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav-btn .symbol{font-size:20px;line-height:1.2}
+.nav-btn.active{color:var(--fg);font-weight:750}
+.modal-backdrop{position:fixed;inset:0;background:#0006;z-index:20;display:none;align-items:flex-end;justify-content:center}
+.modal-backdrop.open{display:flex}
+.modal{background:white;color:#111;width:min(100%,680px);max-height:88dvh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom))}
+.modal h2{font-size:19px;margin:0 0 15px}
+.field{margin:15px 0}
+.field label{display:block;font-size:13px;color:#555;margin-bottom:6px}
+.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px}
+.field textarea{min-height:110px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);gap:15px}
+.setting-row small{display:block;color:var(--muted);font-size:12px}
+.switch{accent-color:#111;width:20px;height:20px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.secondary{border:1px solid var(--line);background:white;color:#111;border-radius:999px;padding:9px 16px}
+.danger{color:#c33}
+.hidden{display:none!important}
+@media(min-width:681px){.bottom-nav{bottom:12px;border:1px solid var(--line);border-radius:18px}.app{padding-bottom:100px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand" id="appTitle">my log</div>
+    <button class="icon-btn" id="settingsBtn" aria-label="設定">⚙</button>
+  </header>
+  <section class="composer" id="composer">
+    <div class="compose-row">
+      <div class="avatar" id="avatar">自</div>
+      <textarea id="draft" maxlength="1000" placeholder="いま思っていることを書いてみる..." aria-label="投稿内容"></textarea>
+    </div>
+    <div class="compose-bottom">
+      <span class="counter" id="counter">0 / 1000</span>
+      <button class="primary" id="postBtn" disabled>投稿する</button>
+    </div>
+  </section>
+  <div class="search-wrap" id="searchWrap"><input class="search" id="search" type="search" placeholder="自分の投稿を検索"></div>
+  <div class="feed-head"><span id="feedTitle">自分のタイムライン</span><span id="postCount" class="counter">0件</span></div>
+  <main id="feed"><div class="empty">まだ投稿がありません。<br>最初のメモを書いてみよう。</div></main>
+</div>
+<nav class="bottom-nav" id="bottomNav" aria-label="ナビゲーション">
+  <button class="nav-btn active" data-view="home"><span class="symbol">⌂</span><span>ホーム</span></button>
+  <button class="nav-btn" data-view="search"><span class="symbol">⌕</span><span>検索</span></button>
+  <button class="nav-btn" data-view="saved"><span class="symbol">☆</span><span>固定</span></button>
+  <button class="nav-btn" data-view="settings"><span class="symbol">⚙</span><span>設定</span></button>
+</nav>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h2 id="modalTitle">設定</h2>
+    <div id="modalBody"></div>
+    <div class="modal-actions" id="modalActions"></div>
+  </section>
+</div>
+
+<script>
+/*
+  カスタマイズは主にこの CONFIG を変更してください。
+  showComposer / showSearch / showPinned / showSettings で機能表示を切り替えられます。
+*/
+const CONFIG = {
+  appName: "my log",
+  displayName: "自分",
+  avatarText: "自",
+  placeholder: "いま思っていることを書いてみる...",
+  maxLength: 1000,
+  showComposer: true,
+  showSearch: true,
+  showPinned: true,
+  showSettings: true,
+  showPostDate: true,
+  showPostMenu: true,
+  showBottomNavigation: true,
+  accentColor: "#111111",
+  backgroundColor: "#ffffff",
+  // ナビゲーションのボタンはここで追加・削除・名前変更できます
+  navigation: [
+    { id:"home", label:"ホーム", icon:"⌂" },
+    { id:"search", label:"検索", icon:"⌕" },
+    { id:"saved", label:"固定", icon:"☆" },
+    { id:"settings", label:"設定", icon:"⚙" }
+  ]
+};
+
+const STORAGE_KEY = "mylog.posts.v1";
+const SETTINGS_KEY = "mylog.settings.v1";
+let posts = loadPosts();
+let preferences = {...CONFIG};
+let currentView = "home";
+let editingId = null;
+
+function loadPosts(){
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+  catch { return []; }
+}
+function savePosts(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(posts)); }
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function formatDate(iso){
+  const d = new Date(iso);
+  return new Intl.DateTimeFormat("ja-JP",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).format(d);
+}
+function init(){
+  document.documentElement.style.setProperty("--accent", CONFIG.accentColor);
+  document.documentElement.style.setProperty("--bg", CONFIG.backgroundColor);
+  document.getElementById("appTitle").textContent = CONFIG.appName;
+  document.getElementById("avatar").textContent = CONFIG.avatarText;
+  document.getElementById("draft").placeholder = CONFIG.placeholder;
+  document.getElementById("draft").maxLength = CONFIG.maxLength;
+  document.getElementById("composer").classList.toggle("hidden", !CONFIG.showComposer);
+  document.getElementById("searchWrap").classList.toggle("hidden", !CONFIG.showSearch);
+  document.getElementById("settingsBtn").classList.toggle("hidden", !CONFIG.showSettings);
+  document.getElementById("bottomNav").classList.toggle("hidden", !CONFIG.showBottomNavigation);
+  renderNav(); render();
+}
+function renderNav(){
+  const nav = document.getElementById("bottomNav");
+  nav.innerHTML = CONFIG.navigation.filter(n =>
+    (n.id !== "search" || CONFIG.showSearch) &&
+    (n.id !== "saved" || CONFIG.showPinned) &&
+    (n.id !== "settings" || CONFIG.showSettings)
+  ).map(n => `<button class="nav-btn ${currentView===n.id?"active":""}" data-view="${escapeHTML(n.id)}"><span class="symbol">${escapeHTML(n.icon)}</span><span>${escapeHTML(n.label)}</span></button>`).join("");
+}
+function render(){
+  const query = (document.getElementById("search").value || "").trim().toLowerCase();
+  let list = [...posts].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  if(currentView==="saved") list=list.filter(p=>p.pinned);
+  if(query) list=list.filter(p=>p.text.toLowerCase().includes(query));
+  document.getElementById("feedTitle").textContent = currentView==="saved" ? "固定した投稿" : query ? "検索結果" : "自分のタイムライン";
+  document.getElementById("postCount").textContent = `${list.length}件`;
+  const feed=document.getElementById("feed");
+  if(!list.length){
+    feed.innerHTML=`<div class="empty">${query?"一致する投稿がありません。":currentView==="saved"?"固定した投稿はありません。":"まだ投稿がありません。<br>最初のメモを書いてみよう。"}</div>`;
+    return;
+  }
+  feed.innerHTML=list.map(p=>`
+    <article class="post" data-id="${p.id}">
+      <div class="avatar">${escapeHTML(CONFIG.avatarText)}</div>
+      <div class="post-main">
+        <div class="post-meta"><span class="post-name">${escapeHTML(CONFIG.displayName)}</span><span class="post-date">${CONFIG.showPostDate?escapeHTML(formatDate(p.createdAt)):""}</span>${p.pinned?'<span class="post-date">★ 固定</span>':""}</div>
+        <div class="post-text">${escapeHTML(p.text)}</div>
+        <div class="post-actions">
+          ${CONFIG.showPinned?`<button class="tool" data-action="pin">${p.pinned?"★ 固定解除":"☆ 固定"}</button>`:""}
+          ${CONFIG.showPostMenu?`<button class="tool" data-action="edit">編集</button><button class="tool danger" data-action="delete">削除</button>`:""}
+        </div>
+      </div>
+    </article>`).join("");
+}
+function createPost(){
+  const text=document.getElementById("draft").value.trim();
+  if(!text)return;
+  posts.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),text,createdAt:new Date().toISOString(),pinned:false});
+  savePosts();
+  document.getElementById("draft").value="";
+  updateCounter(); currentView="home"; renderNav(); render();
+}
+function updateCounter(){
+  const len=document.getElementById("draft").value.length;
+  document.getElementById("counter").textContent=`${len} / ${CONFIG.maxLength}`;
+  document.getElementById("postBtn").disabled=!document.getElementById("draft").value.trim();
+}
+function openModal(title,body,actions){
+  document.getElementById("modalTitle").textContent=title;
+  document.getElementById("modalBody").innerHTML=body;
+  document.getElementById("modalActions").innerHTML=actions;
+  document.getElementById("modalBackdrop").classList.add("open");
+}
+function closeModal(){document.getElementById("modalBackdrop").classList.remove("open");}
+function editPost(id){
+  const p=posts.find(x=>x.id===id); if(!p)return;
+  editingId=id;
+  openModal("投稿を編集",`<div class="field"><label for="editText">本文</label><textarea id="editText" maxlength="${CONFIG.maxLength}">${escapeHTML(p.text)}</textarea></div>`,
+    `<button class="secondary" id="cancelModal">キャンセル</button><button class="primary" id="saveEdit">保存</button>`);
+}
+function openSettings(){
+  openModal("設定",`
+    <div class="field"><label for="nameSetting">表示名</label><input id="nameSetting" value="${escapeHTML(CONFIG.displayName)}"></div>
+    <div class="field"><label for="avatarSetting">アイコン文字</label><input id="avatarSetting" maxlength="2" value="${escapeHTML(CONFIG.avatarText)}"></div>
+    <div class="field"><label for="titleSetting">アプリ名</label><input id="titleSetting" value="${escapeHTML(CONFIG.appName)}"></div>
+    <p style="font-size:12px;color:#777">ここで変更した表示名などは、このブラウザに保存されます。ボタンの追加・削除や細かな配置変更は、ファイル内の CONFIG を編集してください。</p>
+    <div class="setting-row"><div><b>投稿フォーム</b><small>新しいメモを書く欄</small></div><input class="switch" type="checkbox" id="composerSetting" ${CONFIG.showComposer?"checked":""}></div>
+    <div class="setting-row"><div><b>検索欄</b><small>投稿をキーワード検索</small></div><input class="switch" type="checkbox" id="searchSetting" ${CONFIG.showSearch?"checked":""}></div>
+    <div class="setting-row"><div><b>固定ボタン</b><small>投稿を上部の固定一覧に保存</small></div><input class="switch" type="checkbox" id="pinnedSetting" ${CONFIG.showPinned?"checked":""}></div>
+    <div class="setting-row"><div><b>投稿の編集・削除</b><small>各投稿の操作ボタン</small></div><input class="switch" type="checkbox" id="menuSetting" ${CONFIG.showPostMenu?"checked":""}></div>
+    <div class="field"><button class="secondary" id="exportBtn">データを書き出す（バックアップ）</button> <button class="secondary" id="importBtn">バックアップを読み込む</button><input type="file" id="importFile" accept="application/json" class="hidden"></div>
+    <p class="danger" style="font-size:12px">注意：ブラウザのデータ消去や端末変更で投稿が消える場合があります。定期的にバックアップしてください。</p>`,
+    `<button class="secondary" id="cancelModal">閉じる</button><button class="primary" id="saveSettings">保存</button>`);
+}
+document.getElementById("draft").addEventListener("input",updateCounter);
+document.getElementById("postBtn").addEventListener("click",createPost);
+document.getElementById("search").addEventListener("input",render);
+document.getElementById("settingsBtn").addEventListener("click",openSettings);
+document.getElementById("bottomNav").addEventListener("click",e=>{
+  const b=e.target.closest("[data-view]");if(!b)return;
+  currentView=b.dataset.view;
+  if(currentView==="settings"){openSettings();return;}
+  if(currentView==="search"){document.getElementById("search").focus();}
+  renderNav();render();
+});
+document.getElementById("feed").addEventListener("click",e=>{
+  const b=e.target.closest("[data-action]");if(!b)return;
+  const article=e.target.closest(".post");const id=article.dataset.id;
+  const p=posts.find(x=>x.id===id);if(!p)return;
+  if(b.dataset.action==="pin"){p.pinned=!p.pinned;savePosts();render();}
+  if(b.dataset.action==="edit")editPost(id);
+  if(b.dataset.action==="delete"){
+    if(confirm("この投稿を削除しますか？")){posts=posts.filter(x=>x.id!==id);savePosts();render();}
+  }
+});
+document.getElementById("modalBackdrop").addEventListener("click",e=>{
+  if(e.target.id==="modalBackdrop")closeModal();
+  if(e.target.id==="cancelModal")closeModal();
+  if(e.target.id==="saveEdit"){
+    const p=posts.find(x=>x.id===editingId);const text=document.getElementById("editText").value.trim();
+    if(p&&text){p.text=text;savePosts();closeModal();render();}
+  }
+  if(e.target.id==="saveSettings"){
+    const name=document.getElementById("nameSetting").value.trim()||"自分";
+    const avatar=document.getElementById("avatarSetting").value.trim()||"自";
+    const title=document.getElementById("titleSetting").value.trim()||"my log";
+    localStorage.setItem(SETTINGS_KEY,JSON.stringify({name,avatar,title}));
+    CONFIG.displayName=name;CONFIG.avatarText=avatar;CONFIG.appName=title;
+    CONFIG.showComposer=document.getElementById("composerSetting").checked;
+    CONFIG.showSearch=document.getElementById("searchSetting").checked;
+    CONFIG.showPinned=document.getElementById("pinnedSetting").checked;
+    CONFIG.showPostMenu=document.getElementById("menuSetting").checked;
+    closeModal();init();
+  }
+  if(e.target.id==="exportBtn"){
+    const blob=new Blob([JSON.stringify({posts,exportedAt:new Date().toISOString()},null,2)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="my-log-backup.json";a.click();URL.revokeObjectURL(a.href);
+  }
+  if(e.target.id==="importBtn")document.getElementById("importFile").click();
+});
+document.getElementById("modalBody").addEventListener("change",e=>{
+  if(e.target.id==="importFile"){
+    const file=e.target.files[0];if(!file)return;
+    const reader=new FileReader();reader.onload=()=>{
+      try{const data=JSON.parse(reader.result);if(!Array.isArray(data.posts))throw Error();posts=data.posts;savePosts();closeModal();render();alert("バックアップを読み込みました。");}
+      catch{alert("読み込めないファイルです。");}
+    };reader.readAsText(file);
+  }
+});
+const savedSettings=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"null");
+if(savedSettings){CONFIG.displayName=savedSettings.name;CONFIG.avatarText=savedSettings.avatar;CONFIG.appName=savedSettings.title;}
+init();updateCounter();
+</script>
+</body>
+</html>
