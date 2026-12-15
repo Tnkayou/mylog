@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ffffff">
 <title>my log</title>
 <style>
@@ -105,10 +106,10 @@ textarea::placeholder{color:#999}
   showComposer / showSearch / showPinned / showSettings で機能表示を切り替えられます。
 */
 const CONFIG = {
-  appName: "mylog",
-  displayName: "己",
-  avatarText: "文",
-  placeholder: "いま何思う",
+  appName: "my log",
+  displayName: "自分",
+  avatarText: "自",
+  placeholder: "いま思っていることを書いてみる...",
   maxLength: 1000,
   showComposer: true,
   showSearch: true,
@@ -230,6 +231,13 @@ function openSettings(){
     <div class="setting-row"><div><b>固定ボタン</b><small>投稿を上部の固定一覧に保存</small></div><input class="switch" type="checkbox" id="pinnedSetting" ${CONFIG.showPinned?"checked":""}></div>
     <div class="setting-row"><div><b>投稿の編集・削除</b><small>各投稿の操作ボタン</small></div><input class="switch" type="checkbox" id="menuSetting" ${CONFIG.showPostMenu?"checked":""}></div>
     <div class="field"><button class="secondary" id="exportBtn">データを書き出す（バックアップ）</button> <button class="secondary" id="importBtn">バックアップを読み込む</button><input type="file" id="importFile" accept="application/json" class="hidden"></div>
+    <div class="field" style="border-top:1px solid var(--line);padding-top:14px">
+      <label>アプリのアップデート</label>
+      <div id="updateStatus" style="font-size:13px;color:#666;margin:6px 0 10px">更新状態を確認できます。</div>
+      <button class="secondary" id="checkUpdateBtn">アップデートを確認</button>
+      <button class="primary hidden" id="applyUpdateBtn">最新版に更新</button>
+      <div style="font-size:11px;color:#888;margin-top:8px">現在のバージョン：1.1.0</div>
+    </div>
     <p class="danger" style="font-size:12px">注意：ブラウザのデータ消去や端末変更で投稿が消える場合があります。定期的にバックアップしてください。</p>`,
     `<button class="secondary" id="cancelModal">閉じる</button><button class="primary" id="saveSettings">保存</button>`);
 }
@@ -291,6 +299,78 @@ document.getElementById("modalBody").addEventListener("change",e=>{
 const savedSettings=JSON.parse(localStorage.getItem(SETTINGS_KEY)||"null");
 if(savedSettings){CONFIG.displayName=savedSettings.name;CONFIG.avatarText=savedSettings.avatar;CONFIG.appName=savedSettings.title;}
 init();updateCounter();
+</script>
+<script>
+// PWA更新管理。投稿データ(STORAGE_KEY)には触れず、アプリ本体だけを更新します。
+(() => {
+  if (!('serviceWorker' in navigator)) return;
+  let registration = null;
+  let refreshing = false;
+  const statusText = (message) => {
+    const el = document.getElementById('updateStatus');
+    if (el) el.textContent = message;
+  };
+  const showWaiting = () => {
+    const apply = document.getElementById('applyUpdateBtn');
+    if (apply) apply.classList.remove('hidden');
+    statusText('新しいバージョンがあります。更新できます。');
+  };
+  const watchRegistration = (reg) => {
+    registration = reg;
+    if (reg.waiting && navigator.serviceWorker.controller) showWaiting();
+    reg.addEventListener('updatefound', () => {
+      const worker = reg.installing;
+      if (!worker) return;
+      statusText('新しいバージョンをダウンロードしています…');
+      worker.addEventListener('statechange', () => {
+        if (worker.state === 'installed' && navigator.serviceWorker.controller) showWaiting();
+      });
+    });
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
+  window.addEventListener('load', async () => {
+    try {
+      const swUrl = new URL('service-worker.js', document.baseURI);
+      const reg = await navigator.serviceWorker.register(swUrl, { updateViaCache: 'none' });
+      watchRegistration(reg);
+    } catch (err) {
+      statusText('自動更新を利用できません。GitHub Pages上で開いているか確認してください。');
+    }
+  });
+  document.addEventListener('click', async (event) => {
+    if (event.target.closest('#checkUpdateBtn')) {
+      const button = document.getElementById('checkUpdateBtn');
+      if (!registration) {
+        statusText('更新機能を準備中です。少し待ってから再度お試しください。');
+        return;
+      }
+      button.disabled = true;
+      statusText('最新版を確認しています…');
+      try {
+        await registration.update();
+        setTimeout(() => {
+          button.disabled = false;
+          if (registration && registration.waiting && navigator.serviceWorker.controller) showWaiting();
+          else if (!registration.installing) statusText('このアプリは最新版です。');
+        }, 1200);
+      } catch (err) {
+        button.disabled = false;
+        statusText('確認できませんでした。通信状態を確認してください。');
+      }
+    }
+    if (event.target.closest('#applyUpdateBtn')) {
+      const worker = registration && registration.waiting;
+      if (worker) {
+        statusText('更新を適用しています…');
+        worker.postMessage({ type: 'SKIP_WAITING' });
+      }
+    }
+  });
+})();
 </script>
 </body>
 </html>
