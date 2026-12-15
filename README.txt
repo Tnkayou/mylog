@@ -1,15 +1,16 @@
-my log 1.1.0 - GitHub Pages用ファイル
+my log 1.1.1 - GitHub Pages用ファイル
 
 【アップロード】
-このフォルダ内の index.html / service-worker.js / manifest.json / icon.svg を、GitHubリポジトリの同じ階層（通常はリポジトリ直下）にすべてアップロードしてください。
+このフォルダ内の index.html / service-worker.js / manifest.json / icon.svg / apple-touch-icon.png / icon-192.png / icon-512.png を、GitHub Pagesで公開している同じ階層にすべてアップロードしてください。
 
-【更新方法】
-1. 以後、アプリを変更したら index.html など変更したファイルをGitHubへアップロードします。
-2. service-worker.js の CACHE_NAME を my-log-v1.1.1 のように必ず変更します。
-3. iPhoneのホーム画面アプリを開き、設定 → アップデートを確認 → 最新版に更新 を押します。
+【iPhoneでアイコンを反映する手順】
+1. GitHubへのアップロード後、SafariでGitHub PagesのURLを開き直します。
+2. すでにホーム画面に追加した「my log」は一度削除します（投稿データは通常、Webサイト側のlocalStorageに残りますが、念のため先にJSONバックアップしてください）。
+3. Safariの共有ボタン →「ホーム画面に追加」から、もう一度追加します。
+4. 新しいアイコンが表示されることを確認します。
+
+【今後の更新】
+アプリを変更したら service-worker.js の CACHE_NAME を my-log-v1.1.2 のように更新してください。
 
 【投稿データ】
-投稿は localStorage に保存され、Service Workerのキャッシュ削除対象ではありません。通常のアプリ更新で投稿は消えません。ただしSafariのサイトデータ消去・端末変更などに備え、設定からJSONバックアップを定期的に保存してください。
-
-【注意】
-Service WorkerはHTTPSのGitHub Pagesで動作します。初回公開後、Safariで一度サイトを開いてからホーム画面に追加してください。すでにホーム画面に追加済みの場合も、同じGitHub Pages URLを使い続けてください。
+投稿はlocalStorageに保存されます。通常のコード更新では消えませんが、Safariのサイトデータ消去・URL変更・端末変更などに備えて、設定からJSONバックアップを保存してください。

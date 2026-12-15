@@ -1,6 +1,6 @@
 /* アプリ本体のキャッシュ。新しいコードを公開したら CACHE_NAME の番号を上げてください。 */
-const CACHE_NAME = 'my-log-v1.1.0';
-const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE_NAME = 'my-log-v1.1.1';
+const APP_SHELL = ['./', './index.html', './manifest.json', './icon.svg', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
